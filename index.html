@@ -1,0 +1,95 @@
+<script src="prototype.js"></script>
+<script src="effects.js"></script>
+<script src="dragdrop.js"></script>
+
+<style>
+	body {
+		font: 18px/26px sans-serif;
+	}
+	#cards {
+		white-space: nowrap;
+	}
+	#cards > li {
+		display: inline-block;
+		padding: 2em 1em 1em;
+		min-width: 6em;
+		max-width: 20em;
+		min-height: 5em;
+		max-height: 20em;
+		margin: 0 0.25em 0.5em;
+		overflow: auto;
+		vertical-align: top;
+		position: relative;
+	}
+	#cards > li .handle {
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		height: 1em;
+		background: rgba(0,0,0,0.25);
+		cursor: ew-resize;
+	}
+	.col0 { background: #65b849; }
+	.col1 { background: #f7b423; }
+	.col2 { background: #f58122; }
+	.col3 { background: #de3a3c; }
+	.col4 { background: #943f96; }
+	.col5 { background: #009fd9; }
+</style>
+
+<ul id="cards">
+</ul>
+
+<button id="add">new card</button>
+
+<script>
+	var color = 0;
+
+	$('cards').update(localStorage.cards || '');
+
+	function save(){
+		console.log('saving...');
+		localStorage.cards =
+			$('cards').childElements().map(function(card){
+				return '<li class="'+card.className+'">'+
+				'<div class="handle"></div><div class="content" contenteditable>'+
+				$(card).down('.content').innerHTML
+				+'</div></li>';
+			}).join('');
+	}
+
+	function refresh(){
+		Sortable.create('cards', {
+			handle: 'handle',
+			overlap: 'horizontal',
+			constraint: false,
+			onChange: save
+		});
+	}
+
+	function addCard(){
+		$('cards').insert({
+			bottom: '<li class="col'+color+'"><div class="handle"></div><div class="content" contenteditable></div></li>'
+		});
+		//color++;
+		//color = color % 6;
+	}
+
+	var observer = new MutationObserver(save);
+	observer.observe(document.getElementById("cards"), {
+    subtree: true,
+    attributes: true,
+    childList: true,
+    characterData: true,
+    characterDataOldValue: true
+	});
+
+	$('add').observe('click', function(){
+		addCard();
+		refresh();
+		save();
+	});
+
+	refresh();
+</script>
